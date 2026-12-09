@@ -182,6 +182,10 @@ global.hit_a=0;global.hit_b=0;global.timescale=1; global.keytarget; global.offli
 global.flags={btl:false,m_freeze:false,msd:false,m_blh:false,crti:false,to_pause:false,civil:true,sleepmode:false,loadstate:false,eshake:false,msgtm:false,
               grd_s:true,inside:true,israin:false,issnow:false,iscold:false,bstu:false,blken:false,rtcrutch:false,savestate:false,expatv:false,gameone:false,
               tmmode:1,ssngaijin:true,rptbncgt:false};
+//// MOD STUFF
+global.flags.jijiang_first_time = true;
+
+////
 global.spirits=100;global.bestiary=[{a:false}]; global.shortcuts=[];
 global.msgs_max = 36; global.text=new Object(); global.text.nt=['K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','De','Un','DDe','TDe','QaDe','QiDe','Lc'];
 global.fps = 1;global.text.wecs=[['grey','inherit'],['white','inherit'],['cyan','cyan'],['lime','green'],['yellow','red'],['orange','orange'],['purple','white']];
@@ -12208,6 +12212,11 @@ chss.lsmain1.sl=()=>{global.flags.inside=false; d_loc('Village Center'); global.
   chs('"=> Enter Dojo"',false).addEventListener('click',()=>{
     smove(chss.t3);
   });
+  /////// MOD MOD MOD STUFF ///////
+  chs('"=> Go to the Dock"', false, '#7fa3eb').addEventListener('click',()=> {
+    smove(chss.dock_to_jijiang1);
+  });
+  ///////////////////////////////// 
   chs('"=> Enter Southern forest"',false).addEventListener('click',()=>{
     if(!global.flags.frst1u) msg('Gate Guard: "Nothing for you to do there. Scram!"','yellow'); else{
       if(!global.flags.frst1um){msg('Gate Guard: "You were given permission to proceed. Go on"','yellow');global.flags.frst1um=true} smove(chss.frstn3main)
@@ -13202,6 +13211,119 @@ chss.cata25.sl=()=>{ d_loc('Catacombs, The End Of Journey'); global.lst_loc = 15
     smove(chss.cata24);
   });
 }
+
+
+///////////////// MOD STUFF MOD STUFF HERE MOD STUFF ////////////////////
+
+chss.dock_to_jijiang1 = new Chs();
+chss.dock_to_jijiang1.id = 20261;
+chss.dock_to_jijiang1.sl = () => {
+  d_loc('Village, Dock');
+
+  chs('A man with crossed arms rests his back against a wooden post.<br><br><span style="color: #7fa3eb;">Ferryman:</span> Hey, a boat ride to <span style="color: #6ae368;">Jijiang Island</span> is gonna cost you <span style="color: #cccccc;">2 silver pieces</span>. What do you say?', true);
+
+  if (you.wealth < SILVER*2) {
+    chs('[You do not have enough silver.]', false, '#d4342f');
+  }
+  else {
+    chs('"Hand the man the silver coins."', false, '#cccccc').addEventListener('click', () => {
+      spend(SILVER*2);
+      smove(chss.dock_to_jijiang2);
+    });
+  }
+
+  chs('"<= Return back"', false).addEventListener('click', () => {
+    smove(chss.lsmain1);
+  });
+};
+
+
+chss.dock_to_jijiang2 = new Chs();
+chss.dock_to_jijiang2.id = 20262;
+chss.dock_to_jijiang2.sl = () => {
+  d_loc('Village, Dock');
+
+  chs('<span style="color: #7fa3eb;">Ferryman:</span> Let\'s see here... 1... 2... Looks good!<br>Now sit back and enjoy the ride!', true);
+
+  chs('*Enjoy said ride.*', false).addEventListener('click', () => {
+    global.time += ((DAY * 1) + (HOUR * 8));
+    smove(chss.enter_jijiang_dock);
+  });
+}
+
+
+chss.enter_jijiang_dock = new Chs();
+chss.enter_jijiang_dock.id = 20263;
+chss.enter_jijiang_dock.sl = () => {
+  d_loc('Jijiang Island, Dock');
+
+  chs('"..."', false).addEventListener('click', () => {
+    if (global.flags.jijiang_first_time) {
+      chs('<span style="color: #7fa3eb;">Ferryman:</span> I\'d recommend you start by checking out an information booth. You can find one in the village center. That\'ll be all from me for now. Oh- and if you want to return back home, the trip will be <span style="color: #cccccc;">2 more silver pieces</span>. Maintaining this boat ain\'t cheap, you know. For now, why don\'t you go have fun?', true);
+      global.flags.jijiang_first_time = false;
+    }
+    else {
+      chs('<span style="color: #7fa3eb;">Ferryman:</span> As you know, it\'ll be a fee of <span style="color: #cccccc;">2 silver pieces</span> if you want a one-way trip back home.<br>For now, why don\'t you go have fun.', true);
+    }
+
+    chs('"..."', false).addEventListener('click', () => {
+      smove(chss.jijiang_village_center);
+    });
+  });
+}
+
+
+chss.jijiang_dock = new Chs();
+chss.jijiang_dock.id = 20264;
+chss.jijiang_dock.sl = () => {
+  d_loc('Jijiang Island, Dock');
+
+  chs('<span style="color: #7fa3eb;">Ferryman:</span> Hey, you see all you wanted to see? A trip home is <span style="color: #cccccc;">2 silver pieces</span>, whaddya say?', true);
+
+  if (you.wealth < SILVER*2) {
+    chs('[You do not have enough silver.]', false, '#d4342f');
+  }
+  else {
+    chs('"Hand the man the silver coins."', false, '#cccccc').addEventListener('click', () => {
+      spend(SILVER*2);
+      smove(chss.jijiang_to_home1);
+    });
+  }
+
+  chs('"<= Return back"', false).addEventListener('click', () => {
+    smove(chss.jijiang_village_center);
+  });
+}
+
+chss.jijiang_to_home1 = new Chs();
+chss.jijiang_to_home1.id = 20265;
+chss.jijiang_to_home1.sl = () => {
+  d_loc('Jijiang Island, Dock');
+
+  chs('<span style="color: #7fa3eb;">Ferryman:</span> ...Great. We\'ll be making the trip back home now.', true);
+
+  chs('"..."', false).addEventListener('click', () => {
+    chs('<span style="color: #7fa3eb;">Ferryman:</span> Hmm... you don\'t talk much, do you?<br><span style="color: #7fa3eb;">*The Ferryman laughs.*</span>', true);
+    chs('"..."', false).addEventListener('click', () => {
+      smove(chss.dock_to_jijiang1);
+    });
+  });
+}
+
+
+chss.jijiang_village_center = new Chs();
+chss.jijiang_village_center.id = 20266;
+chss.jijiang_village_center.sl = () => {
+  d_loc('Jijiang Village, Center');
+
+  chs('', true);
+
+  chs('', false);
+
+  chs('"=> Go to the Dock"', false);l
+}
+
+/////////////////////////////////////////////////////////////////////////
 
 
 function wManager(){ let ses = getSeason()

@@ -233,12 +233,12 @@ function save(lvr){
   str += JSON.stringify(a2); str +='|'; 
   let a3=[[],[],[],[],[],[]]; for (let obj in o) equip(o[obj],{save:true}); you.stat_r()
   for (let obj in inv) {
-      let expectedIndex = Math.max(0, Math.min(4, Math.floor(inv[obj].id / 10000)));
-      if (expectedIndex === 0) { 
-        a3[0].push({id:inv[obj].id,am:inv[obj].amount,data:inv[obj].data}); 
-      } else {
-        a3[expectedIndex].push({id:inv[obj].id,dp:inv[obj].dp,toeq:true,data:inv[obj].data}); if(!scanbyuid(you.eqp,inv[obj].data.uid)) a3[expectedIndex][a3[expectedIndex].length-1].toeq=false}
-      }
+    let expectedIndex = inv[obj].id >= 2026000 ? 0 : Math.max(0, Math.min(4, Math.floor(inv[obj].id / 10000)));
+    if (expectedIndex === 0) {
+      a3[0].push({id:inv[obj].id,am:inv[obj].amount,data:inv[obj].data});
+    } else {
+      a3[expectedIndex].push({id:inv[obj].id,dp:inv[obj].dp,toeq:true,data:inv[obj].data}); if(!scanbyuid(you.eqp,inv[obj].data.uid)) a3[expectedIndex][a3[expectedIndex].length-1].toeq=false}
+  }
   for(let a in item) if(item[a].save===true) a3[5].push({item:item[a].id,data:item[a].data});
   str += JSON.stringify(a3); str +='|';
   let a5=[]; let xx=0;for (let o in area) a5[xx++]=area[o].size;
@@ -5470,7 +5470,7 @@ item.shppmf.use = function(){if(canRead()){if(this.data.timep>=this.cmax){
 //// MOD STUFF PAMPHLET
 item.strangers_pamphlet = new Item();
 item.strangers_pamphlet.id = 2027001;
-item.strangers_pamphlet.name = '"Travel Brochure"';
+item.strangers_pamphlet.name = 'Travel Brochure';
 item.strangers_pamphlet.desc = '"A folded advertisement stealthily placed in your pocket by a passerby."';
 item.strangers_pamphlet.stype = 4;
 item.strangers_pamphlet.use = function() {
@@ -5479,14 +5479,14 @@ item.strangers_pamphlet.use = function() {
   }
 
   else {
-    h_chs('"Are you tired of the tough village life? Having troubles sleeping with all the news of monster attacks? Want to get away from it all without hiding in a damp cellar, wishing your dreams were reality?<br><br>Come to Jijiang Island!<br><br>Not sure how to get there? If you\'re reading this - then Jijiang Island is accessible from your local dock!<br><br>We\'d love to see you sometime!"', '#C5FA9B')
+    global.flags.jijiang_pamphlet_read = true;
     this.amount--;
-  }
-  if ( canRead() ) {
+
+    h_chs('"Are you tired of the tough village life? Having troubles sleeping with all the news of monster attacks? Want to get away from it all without hiding in a damp cellar, wishing your dreams were reality?<br><br>Come to Jijiang Island!<br><br>Not sure how to get there? If you\'re reading this - then Jijiang Island is accessible from your local dock!<br><br>We\'d love to see you sometime!"', '#C5FA9B');
+
+    msg('You think about checking out the village dock.', '#7fa3eb');
     
-    // save last location
-    // send to temporary chs with text
-    // send back to last location
+    c_chs('"Hmm..."', () => { smove(chss.home); });
   }
 }
 
@@ -10945,6 +10945,18 @@ function spend(m){if(you.wealth<m) return
   you.wealth-=m; global.stat.moneysp+=m; m_update()
 }
 
+///// MOD STUFF DAR PATCH
+function dar_slot(id) { 
+  return id >= 2026000 ? 5 : id / 10000 << 0;
+}
+
+function add_dar(id) {
+  let g = dar_slot(id);
+  if (!dar[g]) dar[g]=[];
+  if (!scan(dar[g], id)) dar[g].push(id);
+}
+//////////////////////////////////////////////////
+
 function giveItem(obj, am, ignore, flag){
    am = am || 1;
   if(!!obj.slot){let nitm; for(let p=0;p<am;p++){ obj.new = true; obj.data.uid=++global.uid;
@@ -10952,7 +10964,7 @@ function giveItem(obj, am, ignore, flag){
     nitm = copy(obj); nitm.data=deepCopy(obj.data);nitm.eff = tmp.eff; if(tmp.dss) nitm.dss=tmp.dss; 
     inv.push(nitm); msg('New item obtained: <span style="color:coral">'+nitm.name+'</span>','cyan',obj); obj.onGet();
     if(global.sm===nitm.stype) global.sinv.push(nitm); if(nitm.stype===global.sm||global.sm===1)renderItem(nitm); 
-    let g = obj.id/10000<<0; if(!scan(dar[g],obj.id)) dar[g].push(obj.id);
+    add_dar(obj.id); // mod patch
     if(flag&&flag.fl) iftrunkopen(1); else iftrunkopenc(1); if(!global.flags.loadstate&&!ignore)global.stat.igtttl+=am;}
     return nitm;
   } 
@@ -10965,7 +10977,7 @@ function giveItem(obj, am, ignore, flag){
     inv.push(obj); obj.amount+=am; msg('New item obtained: <span style="color:coral">'+obj.name+'</span><span style="color:lime"> x'+am+'</span>','cyan',obj); obj.onGet();
     if(global.sm===obj.stype) global.sinv.push(obj); if(obj.stype===global.sm||global.sm===1) renderItem(obj); 
   } else {obj.amount+=am; msg('Item Acquired: <span style="color:chartreuse">'+obj.name+'</span><span style="color:lime"> x'+am+'</span>','cyan',obj);if(global.sm===1) updateInv(inv.indexOf(obj)); else if(global.sm===obj.stype) updateInv(global.sinv.indexOf(obj)); obj.onGet();}
-    let g = obj.id/10000<<0; if(!scan(dar[g],obj.id)) dar[g].push(obj.id);
+    add_dar(obj.id); // mod patch 2
     if(obj.multif) for(let a=0;a<am;a++) obj.multif()
     if(obj.rot) { let thave = false;
       for(let a in planner.imorph.data.items) if(planner.imorph.data.items[a].id===obj.id) {thave = true; break}

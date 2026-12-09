@@ -165,7 +165,7 @@ var effector = new Object();
 var planner = new Object(); plans=[[],[],[]];
 var sector = new Object(); var sectors=[];
 var check = new Object(); var checksd=[];
-var inv=[]; var furn=[]; var qsts=[]; var dar=[[],[],[],[],[]]; you = new Object(); var home = new Object(); eqp.dummy = {};
+var inv=[]; var furn=[]; var qsts=[]; var dar=[[],[],[],[],[],[]]; you = new Object(); var home = new Object(); eqp.dummy = {};
 var container = new Object();
 var mastery = new Object();
 const YEAR = 518400; const MONTH = 43200; const DAY = 1440; const WEEK = 10080; const HOUR = 60;
@@ -183,6 +183,8 @@ global.flags={btl:false,m_freeze:false,msd:false,m_blh:false,crti:false,to_pause
               grd_s:true,inside:true,israin:false,issnow:false,iscold:false,bstu:false,blken:false,rtcrutch:false,savestate:false,expatv:false,gameone:false,
               tmmode:1,ssngaijin:true,rptbncgt:false};
 //// MOD STUFF
+global.flags.pamphlet_stranger_met = false;
+global.flags.jijiang_pamphlet_read = false;
 global.flags.jijiang_first_time = true;
 
 ////
@@ -211,7 +213,7 @@ function save(lvr){
   let yu = {name:you.name,title:you.title.id,lvl:you.lvl,exp:you.exp,exp_t:you.exp_t,sat:you.sat,satmax:you.satmax,sat_r:you.sat_r,hp:you.hp,
   hpmax:you.hpmax,hp_r:you.hp_r,str:you.str,str_r:you.str_r,agl:you.agl,agl_r:you.agl_r,int:you.int,int_r:you.int_r,spd:you.spd,
   spd_r:you.spd_r,luck:you.luck,stat_p:you.stat_p,wealth:you.wealth,crt:you.crt,res:you.res,mods:you.mods,stra:you.stra,strm:you.strm,inta:you.inta,
-  intm:you.intm,agla:you.agla,aglm:you.agml,spda:you.spda,spdm:you.spdm,hpa:you.hpa,hpm:you.hpm,sata:you.sata,satm:you.satm,cls:you.cls,ccls:you.ccls,
+  intm:you.intm,agla:you.agla,aglm:you.aglm,spda:you.spda,spdm:you.spdm,hpa:you.hpa,hpm:you.hpm,sata:you.sata,satm:you.satm,cls:you.cls,ccls:you.ccls,
   aff:you.aff,maff:you.maff,caff:you.caff,cmaff:you.cmaff,karma:you.karma,ki:you.ki}
   global.flags.m_freeze=true;global.current_a.deactivate();dom.ct_bt3.style.backgroundColor='inherit';
   for(let a in you.eff)if(you.eff[a].type===5)you.eff[a].onGive(); 
@@ -5464,6 +5466,31 @@ item.shppmf.use = function(){if(canRead()){if(this.data.timep>=this.cmax){
    this.data.read=false; this.amount-- ; 
 }else chss.trd.sl(this);}
 }
+
+//// MOD STUFF PAMPHLET
+item.strangers_pamphlet = new Item();
+item.strangers_pamphlet.id = 2027001;
+item.strangers_pamphlet.name = '"Travel Brochure"';
+item.strangers_pamphlet.desc = '"A folded advertisement stealthily placed in your pocket by a passerby."';
+item.strangers_pamphlet.stype = 4;
+item.strangers_pamphlet.use = function() {
+  if ( global.lst_loc != 111 ) {
+    msg('You\'d prefer to read this in the comfort of your own home.', 'yellow');
+  }
+
+  else {
+    h_chs('"Are you tired of the tough village life? Having troubles sleeping with all the news of monster attacks? Want to get away from it all without hiding in a damp cellar, wishing your dreams were reality?<br><br>Come to Jijiang Island!<br><br>Not sure how to get there? If you\'re reading this - then Jijiang Island is accessible from your local dock!<br><br>We\'d love to see you sometime!"', '#C5FA9B')
+    this.amount--;
+  }
+  if ( canRead() ) {
+    
+    // save last location
+    // send to temporary chs with text
+    // send back to last location
+  }
+}
+
+///////////////////////
 
 item.amrthsck = new Item(); item.amrthsck.id = 9016;
 item.amrthsck.name = '"Guide To Living By Yourself"';
@@ -12228,10 +12255,7 @@ chss.lsmain1.sl=()=>{global.flags.inside=false; d_loc('Village Center'); global.
   chs('"=> Enter Dojo"',false).addEventListener('click',()=>{
     smove(chss.t3);
   });
-  /////// MOD MOD MOD STUFF ///////
-  c_chs('"=> Go to the Dock"', () => {smove(chss.dock_to_jijiang1);}, '#7fa3eb');
 
-  ///////////////////////////////// 
   chs('"=> Enter Southern forest"',false).addEventListener('click',()=>{
     if(!global.flags.frst1u) msg('Gate Guard: "Nothing for you to do there. Scram!"','yellow'); else{
       if(!global.flags.frst1um){msg('Gate Guard: "You were given permission to proceed. Go on"','yellow');global.flags.frst1um=true} smove(chss.frstn3main)
@@ -12243,6 +12267,12 @@ chss.lsmain1.sl=()=>{global.flags.inside=false; d_loc('Village Center'); global.
 //  chs('"=> Visit Pill Tower"',false).addEventListener('click',()=>{
 //    smove(chss.pltwr1);
 //  });
+
+  /////// MOD MOD MOD STUFF ///////
+  c_chs('"=> Go to the Dock"', () => {smove(chss.dock_to_jijiang1);}, '#7fa3eb');
+
+  ///////////////////////////////// 
+
   if(global.flags.mkplc1u===true) chs('"=> Visit Marketplace"',false).addEventListener('click',()=>{
     smove(chss.mrktvg1); 
   });
@@ -12276,6 +12306,16 @@ chss.lsmain1.sl=()=>{global.flags.inside=false; d_loc('Village Center'); global.
       chs('Paper Boy: Hey, this is for you!',true);
       chs('?',false).addEventListener('click',()=>{giveItem(item.shppmf);smove(chss.lsmain1,false)});
     }
+  }
+
+  if((!global.flags.pamphlet_stranger_met) && (you.lvl >= 8)) {
+    global.flags.pamphlet_stranger_met = true;
+
+    h_chs('As you\'re walking, a man bumps into you.<br><br><span style="color: #1f1f1f; background-color: #828181; text-shadow: 1px 1px #ebebeb;">???:</span> <span style="text-shadow: 1px 1px #ebebeb;">Oh... Sorry...</span><br><br>He hurriedly leaves without looking back.<br><br>It looks like he slipped something into your pocket...');
+
+    giveItem(item.strangers_pamphlet);
+
+    c_chs('"..."', () => {smove(chss.lsmain1); });
   }
 }
 
@@ -13231,7 +13271,7 @@ chss.cata25.sl=()=>{ d_loc('Catacombs, The End Of Journey'); global.lst_loc = 15
 ///////////////// MOD STUFF MOD STUFF HERE MOD STUFF ////////////////////
 
 chss.dock_to_jijiang1 = new Chs();
-chss.dock_to_jijiang1.id = 20261;
+chss.dock_to_jijiang1.id = 2026001;
 chss.dock_to_jijiang1.sl = () => {
   d_loc('Village, Dock');
 
@@ -13252,7 +13292,7 @@ chss.dock_to_jijiang1.sl = () => {
 
 
 chss.dock_to_jijiang2 = new Chs();
-chss.dock_to_jijiang2.id = 20262;
+chss.dock_to_jijiang2.id = 2026002;
 chss.dock_to_jijiang2.sl = () => {
   d_loc('Village, Dock');
 
@@ -13266,7 +13306,7 @@ chss.dock_to_jijiang2.sl = () => {
 
 
 chss.enter_jijiang_dock = new Chs();
-chss.enter_jijiang_dock.id = 20263;
+chss.enter_jijiang_dock.id = 2026003;
 chss.enter_jijiang_dock.sl = () => {
   global.time += (HOUR * 2);
   d_loc('Shimmering lake');
@@ -13291,7 +13331,7 @@ chss.enter_jijiang_dock.sl = () => {
 
 
 chss.jijiang_dock = new Chs();
-chss.jijiang_dock.id = 20264;
+chss.jijiang_dock.id = 2026004;
 chss.jijiang_dock.sl = () => {
   d_loc('Jijiang Island, Dock');
 
@@ -13311,7 +13351,7 @@ chss.jijiang_dock.sl = () => {
 }
 
 chss.jijiang_to_home1 = new Chs();
-chss.jijiang_to_home1.id = 20265;
+chss.jijiang_to_home1.id = 2026005;
 chss.jijiang_to_home1.sl = () => {
   d_loc('Jijiang Island, Dock');
 
@@ -13334,7 +13374,7 @@ chss.jijiang_to_home1.sl = () => {
 
 
 chss.jijiang_village_center = new Chs();
-chss.jijiang_village_center.id = 20266;
+chss.jijiang_village_center.id = 2026006;
 chss.jijiang_village_center.sl = () => {
   d_loc('Jijiang Village, Center');
 

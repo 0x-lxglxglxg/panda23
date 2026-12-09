@@ -11138,6 +11138,22 @@ function chs(txt,f,c,bc,iconx,icony,size,ignore,slimsize){
   return dom.ch_1;
 }
 
+//// MOD STUFF
+
+// set choice header thingy. this is where you'd see "NPC: ..." or a general description of the current area
+function h_chs(txt, textColor, backgroundColor, iconx, icony, fontSize, ignore, slimsize) {
+  return chs(txt, true, textColor, backgroundColor, iconx, icony, fontSize, fontSize, ignore, slimsize);
+}
+
+// create choice selection with an action onclick listener
+function c_chs(txt, action, textColor, backgroundColor, iconx, icony, fontSize, ignore, slimsize) {
+  let chs_el = chs(txt, false, textColor, backgroundColor, iconx, icony, fontSize, ignore, slimsize);
+  chs_el.addEventListener('click', () => { action(); });
+  return chs_el;
+}
+
+////////////////////////////////////////////////////////////////////////
+
 global.text.cfc=['White','Black','Orange','Grey','Black&White','Brown','Ginger','Cinnamon','Fawn','Amber','Cream','Chocolate'];
 global.text.cfp=['Spotted','Plain','Solid','Bicolored','Tabby','Tricolored','Calico','Tortoiseshell','Wavy','Fluffy','Siamese','Striped'];
 global.text.cln=['Sleeping','Playing','Catching fireflies','Eating','Fish','People','Running outside','Warm places','Water','Fighting','Meowing','Singing','Catching mice','Its Master','Climbing trees','Toppling objects','Hiding','Safe places','Rooftops','Sitting by the window','Watching others','Master\'s bed','Being petted','Being brushed','Sitting on laps','Other cats','Dogs','Warm weather','Watching stars','Toys','Meat','Rain','Snow'];
@@ -12213,9 +12229,8 @@ chss.lsmain1.sl=()=>{global.flags.inside=false; d_loc('Village Center'); global.
     smove(chss.t3);
   });
   /////// MOD MOD MOD STUFF ///////
-  chs('"=> Go to the Dock"', false, '#7fa3eb').addEventListener('click',()=> {
-    smove(chss.dock_to_jijiang1);
-  });
+  c_chs('"=> Go to the Dock"', () => {smove(chss.dock_to_jijiang1);}, '#7fa3eb');
+
   ///////////////////////////////// 
   chs('"=> Enter Southern forest"',false).addEventListener('click',()=>{
     if(!global.flags.frst1u) msg('Gate Guard: "Nothing for you to do there. Scram!"','yellow'); else{
@@ -13220,21 +13235,19 @@ chss.dock_to_jijiang1.id = 20261;
 chss.dock_to_jijiang1.sl = () => {
   d_loc('Village, Dock');
 
-  chs('A man with crossed arms rests his back against a wooden post.<br><br><span style="color: #7fa3eb;">Ferryman:</span> Hey, a boat ride to <span style="color: #6ae368;">Jijiang Island</span> is gonna cost you <span style="color: #cccccc;">2 silver pieces</span>. What do you say?', true);
+  h_chs('A man with crossed arms rests his back against a wooden post.<br><br><span style="color: #7fa3eb;">Ferryman:</span> Hey, a boat ride to <span style="color: #6ae368;">Jijiang Island</span> is gonna cost you <span style="color: #cccccc;">2 silver pieces</span>. What do you say?');
 
   if (you.wealth < SILVER*2) {
     chs('[You do not have enough silver.]', false, '#d4342f');
   }
   else {
-    chs('"Hand the man the silver coins."', false, '#cccccc').addEventListener('click', () => {
-      spend(SILVER*2);
-      smove(chss.dock_to_jijiang2);
-    });
+    c_chs('"Hand the man the silver coins."', () => {
+        spend(SILVER*2);
+        smove(chss.dock_to_jijiang2);
+      }, '#cccccc');
   }
 
-  chs('"<= Return back"', false).addEventListener('click', () => {
-    smove(chss.lsmain1);
-  });
+  c_chs('"<= Return back"', () => {smove(chss.lsmain1);});
 };
 
 
@@ -13243,10 +13256,10 @@ chss.dock_to_jijiang2.id = 20262;
 chss.dock_to_jijiang2.sl = () => {
   d_loc('Village, Dock');
 
-  chs('<span style="color: #7fa3eb;">Ferryman:</span> Let\'s see here... 1... 2... Looks good!<br>Now sit back and enjoy the ride!', true);
+  h_chs('<span style="color: #7fa3eb;">Ferryman:</span> Let\'s see here... 1... 2... Looks good!<br>Now sit back and enjoy the ride!');
 
-  chs('*Enjoy said ride.*', false).addEventListener('click', () => {
-    global.time += ((DAY * 1) + (HOUR * 8));
+  c_chs('*Enjoy said ride.*', () => {
+    global.time += ((DAY * 1) + (HOUR * 6));
     smove(chss.enter_jijiang_dock);
   });
 }
@@ -13255,18 +13268,22 @@ chss.dock_to_jijiang2.sl = () => {
 chss.enter_jijiang_dock = new Chs();
 chss.enter_jijiang_dock.id = 20263;
 chss.enter_jijiang_dock.sl = () => {
-  d_loc('Jijiang Island, Dock');
+  global.time += (HOUR * 2);
+  d_loc('Shimmering lake');
 
-  chs('"..."', false).addEventListener('click', () => {
+  h_chs('<span style="color: #7fa3eb;">Ferryman:</span> ...Land ho, bud. There she is- the island.<br><br>Hope you enjoyed the voyage...');
+
+  c_chs('"..."', () => {
+    d_loc('Jijiang Island, Dock');
     if (global.flags.jijiang_first_time) {
-      chs('<span style="color: #7fa3eb;">Ferryman:</span> I\'d recommend you start by checking out an information booth. You can find one in the village center. That\'ll be all from me for now. Oh- and if you want to return back home, the trip will be <span style="color: #cccccc;">2 more silver pieces</span>. Maintaining this boat ain\'t cheap, you know. For now, why don\'t you go have fun?', true);
+      h_chs('<span style="color: #7fa3eb;">Ferryman:</span> I\'d recommend you start by checking out an information booth. You can find one in the village center.<br><br>That\'ll be all from me for now. Oh- and if you want to return back home, the trip will be <span style="color: #cccccc;">2 more silver pieces</span>. Maintaining this boat ain\'t cheap, you know. For now, why don\'t you go have fun?');
       global.flags.jijiang_first_time = false;
     }
     else {
-      chs('<span style="color: #7fa3eb;">Ferryman:</span> As you know, it\'ll be a fee of <span style="color: #cccccc;">2 silver pieces</span> if you want a one-way trip back home.<br>For now, why don\'t you go have fun.', true);
+      h_chs('<span style="color: #7fa3eb;">Ferryman:</span> As you know, it\'ll be a fee of <span style="color: #cccccc;">2 silver pieces</span> if you want a one-way trip back home.<br> That\'ll be all. Why don\'t you go have fun?');
     }
 
-    chs('"..."', false).addEventListener('click', () => {
+    c_chs('"..."', () => {
       smove(chss.jijiang_village_center);
     });
   });
@@ -13278,21 +13295,19 @@ chss.jijiang_dock.id = 20264;
 chss.jijiang_dock.sl = () => {
   d_loc('Jijiang Island, Dock');
 
-  chs('<span style="color: #7fa3eb;">Ferryman:</span> Hey, you see all you wanted to see? A trip home is <span style="color: #cccccc;">2 silver pieces</span>, whaddya say?', true);
+  h_chs('<span style="color: #7fa3eb;">Ferryman:</span> Hey, you see all you wanted to see? A trip home is <span style="color: #cccccc;">2 silver pieces</span>, whaddya say?');
 
   if (you.wealth < SILVER*2) {
     chs('[You do not have enough silver.]', false, '#d4342f');
   }
   else {
-    chs('"Hand the man the silver coins."', false, '#cccccc').addEventListener('click', () => {
+    c_chs('"Hand the man the silver coins."', () => {
       spend(SILVER*2);
       smove(chss.jijiang_to_home1);
-    });
+    }, '#cccccc');
   }
 
-  chs('"<= Return back"', false).addEventListener('click', () => {
-    smove(chss.jijiang_village_center);
-  });
+  c_chs('"<= Return back"', () => { smove(chss.jijiang_village_center); });
 }
 
 chss.jijiang_to_home1 = new Chs();
@@ -13300,12 +13315,19 @@ chss.jijiang_to_home1.id = 20265;
 chss.jijiang_to_home1.sl = () => {
   d_loc('Jijiang Island, Dock');
 
-  chs('<span style="color: #7fa3eb;">Ferryman:</span> ...Great. We\'ll be making the trip back home now.', true);
+  h_chs('<span style="color: #7fa3eb;">Ferryman:</span> ...Great. We\'ll be making the trip back home now.');
 
-  chs('"..."', false).addEventListener('click', () => {
-    chs('<span style="color: #7fa3eb;">Ferryman:</span> Hmm... you don\'t talk much, do you?<br><span style="color: #7fa3eb;">*The Ferryman laughs.*</span>', true);
-    chs('"..."', false).addEventListener('click', () => {
-      smove(chss.dock_to_jijiang1);
+  c_chs('"..."', () => {
+    d_loc('Shimmering lake');
+    h_chs('<span style="color: #7fa3eb;">Ferryman:</span> Hmm... you don\'t talk much, do you?<br><span style="color: #7fa3eb;">*The Ferryman laughs.*</span>');
+    global.time += ((DAY * 1) + (HOUR * 6));
+
+    c_chs('"..."', () => {
+      global.time += (HOUR * 2);
+      d_loc('Shimmering lake');
+      h_chs('<span style="color: #7fa3eb;">Ferryman:</span> Alrighty... we\'re almost there...<br><br>...There\'s the dock... Hope you enjoyed the journey.');
+      
+      c_chs('"...Thanks"', () => { smove(chss.dock_to_jijiang1); });
     });
   });
 }
@@ -13316,11 +13338,11 @@ chss.jijiang_village_center.id = 20266;
 chss.jijiang_village_center.sl = () => {
   d_loc('Jijiang Village, Center');
 
-  chs('', true);
+  h_chs('You\'re in the center of Jijiang.');
 
-  chs('', false);
+//todo
 
-  chs('"=> Go to the Dock"', false);l
+  c_chs('"=> Go to the Dock"', () => {smove(chss.jijiang_dock);});
 }
 
 /////////////////////////////////////////////////////////////////////////

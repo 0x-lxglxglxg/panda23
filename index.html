@@ -372,7 +372,7 @@ function load(dt){
     for(let obj in vendor){  
       if(a10[obj]&&a10[obj].stock) {vendor[obj].stock = a10[obj].stock; vendor[obj].data = a10[obj].data; if(!vendor[obj].data.time||vendor[obj].data.time<0)vendor[obj].data.time=1
       for(let itm=0;itm<a10[obj].stock.length;itm++){
-        let k = itemgroup[(a10[obj].stock[itm][0]+1)/10000<<0]; 
+        let k = itemgroup[groupSlot(a10[obj].stock[itm][0])];
         for (let v in k) if(k[v].id===a10[obj].stock[itm][0]) {vendor[obj].stock[itm][0]=k[v];continue}
        }
     }else{restock(vendor[obj])}} ;
@@ -386,7 +386,7 @@ function load(dt){
     let a17 = JSON.parse(str[16]); for(let a in container) container[a].c=[]; if(a17[0]&&!a17[0].c) {a17=[{id:1,c:a17}]};
     for(let a in a17){ 
       for(let d in container) if(container[d].id===a17[a].id) {for(let c in a17[a].c){
-        let k = itemgroup[(a17[a].c[c].id+1)/10000<<0];
+        let k = itemgroup[itemgroup_slot(a17[a].c[c].id)];
         for(let b in k) if(k[b].id===a17[a].c[c].id){let ni = {item:k[b],data:a17[a].c[c].data,am:a17[a].c[c].am,dp:a17[a].c[c].dp};container[d].c.push(ni);break}
       }break}
     }
@@ -8272,7 +8272,7 @@ sector.home.onEnter=function(){ let fire = findbyid(furn,furniture.frplc.id);
 
 sector.home.data={scoutm:100,scout:0,scoutf:false,gets:[false],gotmod:0,smkp:0,ctlt:[]}
 sector.home.scout=[
-  {c:.1,cond:()=>{if(sector.home.data.ctlt.length!=0)return true},f:()=>{let i = select(sector.home.data.ctlt);msg(select(['Your cat found something for you','Another one of your cat\'s gifts','Something was lying in the corner of the room. Probably cat\'s','Your cat dropped something before you']),'lime'); let k = itemgroup[(i+1)/10000<<0]; for(let v in k) if(k[v].id===i) giveItem(k[v]);sector.home.data.ctlt.splice(sector.home.data.ctlt.indexOf(i),1);},exp:2},
+  {c:.1,cond:()=>{if(sector.home.data.ctlt.length!=0)return true},f:()=>{let i = select(sector.home.data.ctlt);msg(select(['Your cat found something for you','Another one of your cat\'s gifts','Something was lying in the corner of the room. Probably cat\'s','Your cat dropped something before you']),'lime'); let k = itemgroup[itemgroup_slot(i)]; for(let v in k) if(k[v].id===i) giveItem(k[v]);sector.home.data.ctlt.splice(sector.home.data.ctlt.indexOf(i),1);},exp:2},
 ]; 
 sector.home.onScout=function(){scoutGeneric(this)}
 
@@ -10954,6 +10954,10 @@ function add_dar(id) {
   let g = dar_slot(id);
   if (!dar[g]) dar[g]=[];
   if (!scan(dar[g], id)) dar[g].push(id);
+}
+
+function itemgroup_slot(id) {
+  return id >= 2026000 ? 0 : (id+1) / 10000 << 0;
 }
 //////////////////////////////////////////////////
 
